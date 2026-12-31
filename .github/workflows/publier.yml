@@ -1,0 +1,41 @@
+name: Publier une version
+
+# À la main seulement. Range dans une Release les fichiers déposés dans la branche
+# « a-publier », puis supprime cette branche.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Étiquette, par exemple v1.21.0
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publier:
+    name: Publier
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a-publier
+      - name: Contrôler les fichiers
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          cd fichiers
+          sha256sum --check --strict SHA256SUMS.txt
+          for f in singularity-*; do
+            [[ "$f" == "singularity-$VERSION-"* ]]
+            grep -q "  $f\$" SHA256SUMS.txt
+          done
+      - name: Créer la Release
+        run: gh release create "$VERSION" fichiers/* --target "${{ github.sha }}" --title "Singularity $VERSION" --notes-file notes.md --latest
+      - name: Supprimer la branche de dépôt
+        run: gh api -X DELETE "repos/$GH_REPO/git/refs/heads/a-publier"
