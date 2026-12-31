@@ -2,7 +2,7 @@
 
 Singularity garde l'histoire d'une vie dans un arbre de souvenirs, sur votre appareil.
 
-**[Télécharger la dernière version](https://github.com/lrreAlex/singularity-telechargements/releases/latest)**
+**[Télécharger la dernière version](https://github.com/lrreAlex/Singularity-DL/releases/latest)**
 
 | Appareil | Fichier à prendre |
 |---|---|
